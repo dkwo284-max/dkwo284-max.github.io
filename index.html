@@ -33,6 +33,13 @@ header { display: flex; align-items: center; gap: 12px; margin: 8px 0 4px; }
 header img { width: 40px; height: 40px; border-radius: 10px; }
 h1 { margin: 0; font-size: 1.4rem; }
 .today { margin: 0 0 20px; color: var(--muted); font-size: .92rem; }
+.fxbar { display: flex; gap: 8px; margin: -12px 0 16px; flex-wrap: wrap; }
+.fxbar[hidden] { display: none; }
+.fxbar a { flex: 1 1 140px; display: flex; flex-direction: column; gap: 1px; padding: 9px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--text); text-decoration: none; box-shadow: var(--shadow); }
+.fxbar .fl { font-size: .75rem; color: var(--muted); }
+.fxbar .fv { font-size: 1.12rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fxbar .fc { font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fxbar .fc.up { color: #dc2626; } .fxbar .fc.down { color: #2563eb; }
 .apps { display: grid; gap: 12px; grid-template-columns: 1fr; }
 @media (min-width: 600px) { .apps { grid-template-columns: 1fr 1fr; } }
 .app { display: grid; grid-template-columns: 56px 1fr; gap: 6px 14px; align-items: start; padding: 16px; border-radius: 18px;
@@ -138,6 +145,7 @@ footer a { color: var(--accent); }
 <div class="wrap">
   <header><img src="icon.svg" alt=""><h1>My Hub</h1></header>
   <p class="today" id="today"></p>
+  <nav class="fxbar" id="fxbar" hidden aria-label="환율"></nav>
   <nav class="launcher" id="launcher" hidden aria-label="앱"></nav>
   <button type="button" class="sumline" id="sumline" hidden aria-controls="statusBox"></button>
   <section class="alertbar" id="alertbar" hidden role="status"></section>
@@ -637,6 +645,27 @@ devMode().then((dev) => {
   if (dev) { showApps(); document.getElementById("foot").hidden = false; }
   else document.getElementById("hello").hidden = false;
 });
+</script>
+<script>
+// 환율: FX Radar 데이터(같은 주소)로 NZD/KRW·USD/KRW. USD/KRW = (KRW/NZD) ÷ (USD/NZD)
+(async () => {
+  try {
+    const r = await fetch("/FX_Radar/data/fx.json", { cache: "no-store" }); if (!r.ok) return;
+    const d = await r.json(), p = d.pairs || {}, s = d.series || {};
+    const k = p.KRW, u = p.USD; if (!k || !k.last) return;
+    const prev = (arr) => (Array.isArray(arr) && arr.length >= 2 ? arr[arr.length - 2] : null);
+    const kp = prev(s.KRW), upv = prev(s.USD);
+    const usd = u && u.last ? k.last / u.last : null, usdPrev = kp && upv ? kp / upv : null;
+    const fmt = (v) => v.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const chg = (now, before) => { if (before == null) return ["", ""]; const x = now - before; return [`${x > 0 ? "▲" : x < 0 ? "▼" : "＝"}${Math.abs(x).toFixed(2)} (전일 대비)`, x > 0 ? "up" : x < 0 ? "down" : ""]; };
+    const day = (k.date || "").slice(5).replace("-", "/");
+    const card = (flag, label, v, c) => `<a href="/FX_Radar/"><span class="fl">${flag} ${label}</span><span class="fv">${fmt(v)}원</span><span class="fc ${c[1]}">${c[0] || "기준일 " + day}</span></a>`;
+    const box = document.getElementById("fxbar");
+    box.innerHTML = card("🇳🇿", "1 뉴질랜드 달러", k.last, chg(k.last, kp)) + (usd ? card("🇺🇸", "1 미국 달러", usd, chg(usd, usdPrev)) : "");
+    box.title = `기준일 ${k.date} · FX Radar 데이터`;
+    box.hidden = false;
+  } catch { /* 환율을 못 읽으면 숨긴 채로 둠 */ }
+})();
 </script>
 </body>
 </html>

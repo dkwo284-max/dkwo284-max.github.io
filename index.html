@@ -36,7 +36,8 @@ h1 { margin: 0; font-size: 1.4rem; }
 .fxbar { display: flex; gap: 8px; margin: -12px 0 16px; flex-wrap: wrap; }
 .fxbar[hidden] { display: none; }
 .fxbar a { flex: 1 1 140px; display: flex; flex-direction: column; gap: 1px; padding: 9px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--text); text-decoration: none; box-shadow: var(--shadow); }
-.fxbar .fl { font-size: .75rem; color: var(--muted); }
+.fxbar .fl { font-size: .75rem; color: var(--muted); white-space: nowrap; }
+.fxbar .fl b { font-weight: 600; color: var(--ok); }
 .fxbar .fv { font-size: 1.12rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .fxbar .fc { font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .fxbar .fc.up { color: #dc2626; } .fxbar .fc.down { color: #2563eb; }
@@ -647,24 +648,40 @@ devMode().then((dev) => {
 });
 </script>
 <script>
-// 환율: FX Radar 데이터(같은 주소)로 NZD/KRW·USD/KRW. USD/KRW = (KRW/NZD) ÷ (USD/NZD)
+// 환율: 데일리 브리프와 같은 출처 — Coinbase 실시간(1분마다), 실패하면 ECB 고시(frankfurter), 그것도 안 되면 FX Radar 마감 값.
+// 변동 표시는 FX Radar 의 최근 마감 값(기준일) 대비.
 (async () => {
-  try {
-    const r = await fetch("/FX_Radar/data/fx.json", { cache: "no-store" }); if (!r.ok) return;
-    const d = await r.json(), p = d.pairs || {}, s = d.series || {};
-    const k = p.KRW, u = p.USD; if (!k || !k.last) return;
-    const prev = (arr) => (Array.isArray(arr) && arr.length >= 2 ? arr[arr.length - 2] : null);
-    const kp = prev(s.KRW), upv = prev(s.USD);
-    const usd = u && u.last ? k.last / u.last : null, usdPrev = kp && upv ? kp / upv : null;
-    const fmt = (v) => v.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const chg = (now, before) => { if (before == null) return ["", ""]; const x = now - before; return [`${x > 0 ? "▲" : x < 0 ? "▼" : "＝"}${Math.abs(x).toFixed(2)} (전일 대비)`, x > 0 ? "up" : x < 0 ? "down" : ""]; };
-    const day = (k.date || "").slice(5).replace("-", "/");
-    const card = (flag, label, v, c) => `<a href="/FX_Radar/"><span class="fl">${flag} ${label}</span><span class="fv">${fmt(v)}원</span><span class="fc ${c[1]}">${c[0] || "기준일 " + day}</span></a>`;
-    const box = document.getElementById("fxbar");
-    box.innerHTML = card("🇳🇿", "1 뉴질랜드 달러", k.last, chg(k.last, kp)) + (usd ? card("🇺🇸", "1 미국 달러", usd, chg(usd, usdPrev)) : "");
-    box.title = `기준일 ${k.date} · FX Radar 데이터`;
+  const box = document.getElementById("fxbar");
+  const get = async (u) => { try { const r = await fetch(u, { cache: "no-store" }); return r.ok ? await r.json() : null; } catch { return null; } };
+  const fx = await get("/FX_Radar/data/fx.json");
+  const k = fx?.pairs?.KRW, u = fx?.pairs?.USD;
+  const close = { nzd: k?.last || null, usd: k?.last && u?.last ? k.last / u.last : null, day: (k?.date || "").slice(5).replace("-", "/") };
+  const live = async (base) => {
+    const c = await get(`https://api.coinbase.com/v2/exchange-rates?currency=${base}`);
+    let v = Number(c?.data?.rates?.KRW); if (Number.isFinite(v) && v > 0) return { v, src: "실시간" };
+    const f = await get(`https://api.frankfurter.dev/v1/latest?base=${base}&symbols=KRW`);
+    v = Number(f?.rates?.KRW); if (Number.isFinite(v) && v > 0) return { v, src: "ECB 고시" };
+    return null;
+  };
+  const fmt = (v) => v.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const card = (flag, label, cur, ref, src) => {
+    const x = ref ? cur - ref : 0, cls = !ref ? "" : x > 0 ? "up" : x < 0 ? "down" : "";
+    const ch = ref ? `${x > 0 ? "▲" : x < 0 ? "▼" : "＝"}${Math.abs(x).toFixed(2)} (${close.day} 마감 대비)` : src;
+    return `<a href="/FX_Radar/" title="${src}"><span class="fl">${flag} ${label}${ref ? ` · <b>${src}</b>` : ""}</span><span class="fv">${fmt(cur)}원</span><span class="fc ${cls}">${ch}</span></a>`;
+  };
+  const draw = async () => {
+    const [n, d] = await Promise.all([live("NZD"), live("USD")]);
+    const nz = n || (close.nzd ? { v: close.nzd, src: `${close.day} 마감` } : null);
+    const us = d || (close.usd ? { v: close.usd, src: `${close.day} 마감` } : null);
+    if (!nz && !us) return;
+    const t = new Date().toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" });
+    box.innerHTML = (nz ? card("🇳🇿", "1 NZD", nz.v, n ? close.nzd : null, n ? (n.src === "실시간" ? t : n.src) : nz.src) : "")
+      + (us ? card("🇺🇸", "1 USD", us.v, d ? close.usd : null, d ? (d.src === "실시간" ? t : d.src) : us.src) : "");
     box.hidden = false;
-  } catch { /* 환율을 못 읽으면 숨긴 채로 둠 */ }
+  };
+  await draw();
+  setInterval(() => { if (document.visibilityState === "visible") draw(); }, 60000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") draw(); });
 })();
 </script>
 </body>

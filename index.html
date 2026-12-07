@@ -219,7 +219,8 @@ const APPS = [
     // 관심 종목(웨일 레이더 '관심' 탭, 같은 주소라 이 기기 저장소를 함께 씀)의 이번 분기 대가 매수·매도 + 최근 3일 새 13F 도착 알림
     today3: { url: "/Whale_Radar/data/dashboard.json", text: (d) => {
       let w = {}; try { w = JSON.parse(localStorage.getItem("radar.watch") || "{}") || {}; } catch { /* 무시 */ }
-      const tks = (w.terms || []).filter((t) => /^[A-Z][A-Z0-9.\-]{0,6}$/.test(t));
+      let mine = []; try { mine = ((JSON.parse(localStorage.getItem("hub.profile") || "{}") || {}).tickers || []); } catch { /* 무시 */ }   // 허브 프로필의 보유 종목도 함께
+      const tks = [...new Set([...mine, ...(w.terms || [])])].filter((t) => /^[A-Z][A-Z0-9.\-]{0,6}$/.test(t));
       const se = d.season || {}, recent = (se.arrived || []).filter((a) => (Date.now() - Date.parse(a.filed)) / 864e5 <= 3);
       const nm = Object.fromEntries((d.investors || []).map((i) => [i.id, i.name]));
       const moves = tks.map((t) => {
@@ -229,7 +230,7 @@ const APPS = [
         return { t, b, s, fresh };
       }).filter((m) => m.b.length || m.s.length);
       const fresh = moves.filter((m) => m.fresh.length);
-      const flagTxt = fresh.length ? `새 13F 에서 관심 종목 움직임: ${fresh.map((m) => `${m.t} ${m.fresh.map((h) => `${h.i.name} ${h.p.label}`).join(", ")}`).join(" / ")}` : "";
+      const flagTxt = fresh.length ? `새 13F 에서 ${fresh.some((m) => mine.includes(m.t)) ? "내 보유·" : ""}관심 종목 움직임: ${fresh.map((m) => `${mine.includes(m.t) ? "💼" : ""}${m.t} ${m.fresh.map((h) => `${h.i.name} ${h.p.label}`).join(", ")}`).join(" / ")}` : "";
       if (moves.length) return [`관심 종목 대가 움직임: ${moves.slice(0, 4).map((m) => `${m.t} 매수 ${m.b.length}·매도 ${m.s.length}`).join(" · ")}`,
         recent.length ? `최근 3일 새 13F ${recent.length}명 (${recent.slice(0, 3).map((a) => nm[a.id] || a.id).join(", ")}${recent.length > 3 ? " 외" : ""})` : `${(se.period || "").slice(0, 7)} 분기 13F 기준`, "", flagTxt];
       if (recent.length) return [`새 13F ${recent.length}명 도착: ${recent.slice(0, 4).map((a) => nm[a.id] || a.id).join(", ")}${recent.length > 4 ? " 외" : ""}`, tks.length ? "관심 종목에는 이번 분기 움직임 없음" : "웨일 레이더 '관심' 탭에 종목을 넣으면 그 종목 움직임만 골라 보여 줘요"];

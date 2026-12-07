@@ -82,6 +82,14 @@
       window.hubBell(`inz:${e.id}`, "🛂", `INZ 변경 · ${e.label}`, "/News_Summary/#tab=imm",
         `${md(e.date)} · ${f ? `${f.name}: ${f.before} → ${f.after}` : e.summary_ko || "공식 페이지 내용이 바뀜"}`, 2);
     });
+    // FX Radar 정기 송금 계획: 예정일 3일 전부터
+    try {
+      const rp = JSON.parse(localStorage.getItem("fx.remitPlan") || "{}");
+      if (rp.next && rp.nextAmt) {
+        const n = dDiff(rp.next);
+        if (n <= 3 && n >= -2) window.hubBell("fx-remit", "💸", `송금 예정 ${n === 0 ? "오늘" : n > 0 ? `D-${n}` : `${-n}일 지남`}: ${rp.dir === "kr2nz" ? Math.round(rp.nextAmt).toLocaleString("ko-KR") + "원" : "NZ$" + Math.round(rp.nextAmt).toLocaleString("en-NZ")}`, "/FX_Radar/#send", `${md(rp.next)} · ${rp.verdict || "FX Radar 정기 송금 계획"}`, 3);
+      }
+    } catch { /* 무시 */ }
     // NZ Drive 면허 전환: 입국 12개월 마감 D-90 안 (전환 완료 전)
     try {
       const cv = JSON.parse(localStorage.getItem("nzdrive.v1") || "{}").convert;

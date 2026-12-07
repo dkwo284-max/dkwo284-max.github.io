@@ -82,6 +82,15 @@
       window.hubBell(`inz:${e.id}`, "🛂", `INZ 변경 · ${e.label}`, "/News_Summary/#tab=imm",
         `${md(e.date)} · ${f ? `${f.name}: ${f.before} → ${f.after}` : e.summary_ko || "공식 페이지 내용이 바뀜"}`, 2);
     });
+    // NZ Drive 면허 전환: 입국 12개월 마감 D-90 안 (전환 완료 전)
+    try {
+      const cv = JSON.parse(localStorage.getItem("nzdrive.v1") || "{}").convert;
+      if (cv?.arrive && !cv.done?.card) {
+        const d = new Date(cv.arrive + "T00:00:00Z"); d.setUTCFullYear(d.getUTCFullYear() + 1); d.setUTCDate(d.getUTCDate() - 1);
+        const dl = d.toISOString().slice(0, 10), n = dDiff(dl);
+        if (n <= 90) window.hubBell("drive-convert", "🪪", n < 0 ? `해외 면허 운전 기간 ${-n}일 지남 — NZ 면허 전환 필요` : `NZ 면허 전환 마감 D-${n}`, "/NZ-Drive/#/convert", `${md(dl)}까지 해외 면허로 운전 가능 · 체크리스트 ${Object.values(cv.done || {}).filter(Boolean).length}/7`, n <= 30 ? 1 : 4);
+      }
+    } catch { /* 무시 */ }
     // 주말 나들이: 목·금·토에 즐겨찾기·좋았던 곳(★4 이상) 중 예약이 필요한 곳
     const dow = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(new Intl.DateTimeFormat("en-US", { timeZone: "Pacific/Auckland", weekday: "short" }).format(new Date()));
     if (dow >= 4) {

@@ -100,6 +100,28 @@ h1 { margin: 0; font-size: 1.4rem; }
 .board .key span { display: inline-flex; align-items: center; gap: 4px; }
 .status.priv { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .app.soon { box-shadow: none; background: transparent; border-style: dashed; cursor: default; }
+.qbox { margin: 0 0 12px; }
+.qbox input { width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: .95rem; }
+.qres:empty { display: none; }
+.qres { margin-top: 6px; padding: 6px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); max-height: 60vh; overflow: auto; }
+.qres > small { display: block; color: var(--muted); font-size: .75rem; padding: 4px 0; }
+.qres a { display: block; padding: 8px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; font-size: .88rem; }
+.qres a b { font-weight: 600; } .qres a small { display: block; color: var(--muted); font-size: .76rem; }
+.qres .qa { display: inline-block; margin-right: 6px; font-size: .72rem; color: var(--accent); }
+.bell { margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid #f5a524; }
+.bell h2 { margin: 0 0 4px; font-size: 1rem; } .bell h2 small { font-weight: 400; color: var(--muted); font-size: .76rem; }
+.bell a { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; align-items: start; padding: 8px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; font-size: .88rem; }
+.bell a:first-of-type { border-top: 0; } .bell .bi { font-size: 1.1rem; line-height: 1.3; }
+.bell small { display: block; color: var(--muted); font-size: .76rem; }
+#profBox summary small { font-weight: 400; color: var(--muted); font-size: .76rem; margin-left: 4px; }
+.prof { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 14px; padding: 10px 2px; font-size: .85rem; }
+.prof label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); }
+.prof .wide, .prof .pbtn, .prof > small { grid-column: 1 / -1; }
+.prof input, .prof select, .prof textarea { font: inherit; font-size: .92rem; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+.prof .pbtn { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.prof button { font: inherit; font-size: .88rem; padding: 8px 14px; min-height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
+.prof button[type=submit] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.prof .pmsg { font-size: .8rem; color: var(--ok); } .prof > small { color: var(--muted); font-size: .75rem; }
 .today3 { margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--line, #e5e7eb); border-radius: 14px; }
 .today3 h2 { margin: 0 0 6px; font-size: 1rem; }
 .today3 a { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line, #e5e7eb); color: inherit; text-decoration: none; }
@@ -150,8 +172,13 @@ footer a { color: var(--accent); }
   <nav class="launcher" id="launcher" hidden aria-label="앱"></nav>
   <button type="button" class="sumline" id="sumline" hidden aria-controls="statusBox"></button>
   <section class="alertbar" id="alertbar" hidden role="status"></section>
+  <div id="plus" hidden>
+    <div class="qbox"><input id="q" type="search" placeholder="🔎 모든 앱에서 찾기 — 뉴스·INZ 변경·나들이·GP·투자자" aria-label="모든 앱 검색" autocomplete="off"><div id="qres" class="qres"></div></div>
+    <section class="bell" id="bell" hidden aria-label="내 알림"></section>
+  </div>
   <section class="today3" id="today3" hidden aria-label="오늘 볼 것"></section>
   <details class="fold" id="appsBox"><summary>앱 설명·상태 자세히</summary><main class="apps" id="apps"></main></details>
+  <details class="fold" id="profBox"></details>
   <details class="fold" id="statusBox"><summary>갱신 현황 · AI 사용량</summary>
     <section class="board" id="board" hidden aria-label="앱 갱신 현황"></section>
     <section class="usage" id="usage" hidden style="margin-top:12px"></section></details>
@@ -160,6 +187,7 @@ footer a { color: var(--accent); }
     모든 앱은 GitHub Actions 가 정해진 시각에 데이터를 만들고 GitHub Pages 로 배포합니다. 홈 화면에 추가하면 앱처럼 열려요.
   </footer>
 </div>
+<script src="hub-plus.js?v=1"></script>
 <script>
 // 앱 목록: 새 앱은 여기에 한 줄 추가. data 는 마지막 업데이트 시각을 읽어 올 파일(같은 github.io 주소라 바로 읽힘)
 const APPS = [
@@ -428,7 +456,7 @@ getJson("/News_Summary/data/status.json").then((st) => {
     const d = td.load ? await td.load() : await getJson(td.url);
     let t = null;
     try { t = d ? td.text(d) : null; } catch { t = null; }
-    if (t && t[3]) flag(`${a.id}-today`, a.name, t[3]);   // 4번째 값 = 상단 경고로도 띄울 문구(예: 목표 환율 도달)
+    if (t && t[3]) window.hubBell?.(`${a.id}-today`, a.id === "fx-radar" ? "💱" : a.id === "whale-radar" ? "🐋" : "🔔", t[3], a.href, a.name, 3);   // 4번째 값 = 🔔 내 알림으로도 띄울 문구(예: 목표 환율 도달)
     const warn = !!(t && (t[3] || /🔔|⚠️/.test(t[0] + t[1])));
     return t ? { warn, html: `<a class="t3${warn ? " warn" : ""}" style="--c:${APP_COLOR[a.id] || "var(--accent)"}" href="${esc(a.href)}"${t[2] ? ` data-act="${esc(t[2])}"` : ""}><i class="bar" aria-hidden="true"></i><img src="${esc(a.icon)}" alt=""><span><b>${esc(t[0])}</b><small>${esc(a.name)} · ${esc(t[1])}</small></span></a>` } : null;
   }));
@@ -643,7 +671,7 @@ APPS.forEach(async (a, i) => {
 }
 
 devMode().then((dev) => {
-  if (dev) { showApps(); document.getElementById("foot").hidden = false; }
+  if (dev) { showApps(); window.hubPlusInit?.(); document.getElementById("foot").hidden = false; }
   else document.getElementById("hello").hidden = false;
 });
 </script>

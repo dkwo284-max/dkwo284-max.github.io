@@ -82,6 +82,18 @@
       window.hubBell(`inz:${e.id}`, "🛂", `INZ 변경 · ${e.label}`, "/News_Summary/#tab=imm",
         `${md(e.date)} · ${f ? `${f.name}: ${f.before} → ${f.after}` : e.summary_ko || "공식 페이지 내용이 바뀜"}`, 2);
     });
+    // 주말 나들이: 목·금·토에 즐겨찾기·좋았던 곳(★4 이상) 중 예약이 필요한 곳
+    const dow = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(new Intl.DateTimeFormat("en-US", { timeZone: "Pacific/Auckland", weekday: "short" }).format(new Date()));
+    if (dow >= 4) {
+      let fav = [], vis = {};
+      try { fav = JSON.parse(localStorage.getItem("daily-brief:leisure-fav") || "[]"); vis = JSON.parse(localStorage.getItem("daily-brief:leisure-visits") || "{}"); } catch { /* 무시 */ }
+      const want = new Set([...fav, ...Object.keys(vis).filter((k) => (vis[k]?.s || 0) >= 4)]);
+      if (want.size) {
+        const lei = await getJson("/News_Summary/data/leisure.json");
+        const bk = (lei?.facilities || []).filter((f) => want.has(f.id) && ["required", "recommended"].includes(f.details?.booking));
+        if (bk.length) window.hubBell("leisure-book", "📞", `주말 예약 챙기기 ${bk.length}곳: ${bk.slice(0, 3).map((f) => f.name).join(", ")}${bk.length > 3 ? " 외" : ""}`, "/News_Summary/leisure.html", "주말 나들이 · 즐겨찾기·좋았던 곳 중 예약 필요", 4);
+      }
+    }
     (brief?.meta?.alerts || []).filter((a) => ![...shown].some((k) => a.key && k.includes(a.key))).slice(0, 3).forEach((a, i) =>
       window.hubBell(`alert:${i}`, "🚨", a.text, a.url || "/News_Summary/", "데일리 브리프 이민 알림", 2));
   }

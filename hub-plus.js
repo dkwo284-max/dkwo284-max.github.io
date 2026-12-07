@@ -118,8 +118,8 @@
   // ---------- 🔎 모든 앱 검색 ----------
   let index = null;
   async function buildIndex() {
-    const [b, inz, lei, cal, gp, wh, ro] = await Promise.all(["/News_Summary/data/latest.json", "/News_Summary/data/inz-changes.json", "/News_Summary/data/leisure.json",
-      "/News_Summary/data/calendar.json", "/News_Summary/data/korean-gp.json", "/Whale_Radar/data/dashboard.json", "/Robotics_Radar/data/dashboard.json"].map(getJson));
+    const [b, inz, lei, cal, gp, wh, ro, sv] = await Promise.all(["/News_Summary/data/latest.json", "/News_Summary/data/inz-changes.json", "/News_Summary/data/leisure.json",
+      "/News_Summary/data/calendar.json", "/News_Summary/data/korean-gp.json", "/Whale_Radar/data/dashboard.json", "/Robotics_Radar/data/dashboard.json", "/SDV-Radar/data/dashboard.json"].map(getJson));
     const out = [];
     const add = (app, title, sub, href, text) => out.push({ app, title, sub, href, k: `${title} ${sub} ${text || ""}`.toLowerCase() });
     for (const [sid, s] of Object.entries(b?.sections || {})) for (const it of s.items || [])
@@ -134,6 +134,8 @@
     }
     for (const n of (ro?.news || []).slice(0, 300)) add("🤖 로봇 레이더", n.title_ko || n.title, `${n.date || ""} · ${n.source || ""}`, n.url || "/Robotics_Radar/", n.summary_ko || "");
     for (const c of ro?.companies || []) add("🤖 로봇 레이더", `${c.name_ko || c.name} (${c.name})`, c.one_liner || "", "/Robotics_Radar/", c.listing?.ticker || "");
+    for (const n of (sv?.news || []).slice(0, 300)) add("🚗 SDV 레이더", n.title_ko || n.title, `${n.date || ""} · ${n.source || ""}`, n.url || "/SDV-Radar/", n.summary_ko || "");
+    for (const c of sv?.companies || []) add("🚗 SDV 레이더", `${c.name_ko || c.name} (${c.name})`, c.one_liner || "", "/SDV-Radar/", c.listing?.ticker || "");
     return out;
   }
   function search(q) {

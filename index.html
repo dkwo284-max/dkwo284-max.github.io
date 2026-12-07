@@ -256,6 +256,17 @@ const APPS = [
       const who = (news[0].companies || []).slice(0, 2).map((id) => nm[id]).filter(Boolean).join(", ");
       return [news[0].title_ko || news[0].title, `${who ? who + " · " : ""}최근 7일 소식 ${news.length}건 · 핵심 ${key}건${(d.alerts || []).length ? ` · 경보 ${d.alerts.length}건` : ""}`];
     } } },
+  { id: "sdv-radar", name: "SDV 레이더", icon: "sdv-192.png", href: "/SDV-Radar/",
+    desc: "자율주행·SDV 기업의 운행 규모·칩·센서·자금과 부품 기회를 부품사·투자 관점으로",
+    data: "/SDV-Radar/data/dashboard.json", time: (d) => d.generated_at, ready: "09:30", sched: { at: "19:10", utc: true }, usage: "/SDV-Radar/data/ai-usage.json", repo: "dkwo284-max/SDV-Radar",
+    today: { url: "/SDV-Radar/data/dashboard.json", text: (d) => {
+      const since = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+      const news = (d.news || []).filter((x) => x.date >= since).sort((a, b) => (b.importance || 0) - (a.importance || 0) || (b.n_src || 1) - (a.n_src || 1) || b.date.localeCompare(a.date));
+      if (!news.length) return null;
+      const key = news.filter((x) => x.importance >= 3).length, nm = Object.fromEntries((d.companies || []).map((c) => [c.id, c.name_ko]));
+      const who = (news[0].companies || []).slice(0, 2).map((id) => nm[id]).filter(Boolean).join(", ");
+      return [news[0].title_ko || news[0].title, `${who ? who + " · " : ""}최근 7일 소식 ${news.length}건 · 핵심 ${key}건${(d.alerts || []).length ? ` · 경보 ${d.alerts.length}건` : ""}`];
+    } } },
   { id: "leisure", name: "주말 나들이", icon: "leisure-192.png", href: "/News_Summary/leisure.html",
     desc: "오클랜드 가족 나들이: 주말 코스, 지금 영업 중, 요금·운영 시간, 지도, 회원권 비교",
     data: "/News_Summary/data/leisure.json", time: (d) => d.updated_at, ready: "12:00", sched: { at: "21:47", utc: true }, repo: "dkwo284-max/News_Summary", workflow: "leisure.yml" },
@@ -349,8 +360,8 @@ async function devMode() {
 
 const root = document.getElementById("apps");
 // 앱 색(오늘 볼 것의 띠)·짧은 이름(아이콘 아래)
-const APP_COLOR = { "daily-brief": "#2563eb", "whale-radar": "#0f172a", "robotics-radar": "#111827", leisure: "#10b981", "nz-drive": "#1f4fa0", "fx-radar": "#0f766e", "english-trainer": "#0f766e" };
-const SHORT = { "daily-brief": "데일리 브리프", "whale-radar": "웨일 레이더", "robotics-radar": "로봇 레이더", leisure: "주말 나들이", "nz-drive": "NZ Drive", "fx-radar": "FX Radar", "english-trainer": "영어 훈련",
+const APP_COLOR = { "daily-brief": "#2563eb", "whale-radar": "#0f172a", "robotics-radar": "#111827", "sdv-radar": "#1e3a8a", leisure: "#10b981", "nz-drive": "#1f4fa0", "fx-radar": "#0f766e", "english-trainer": "#0f766e" };
+const SHORT = { "daily-brief": "데일리 브리프", "whale-radar": "웨일 레이더", "robotics-radar": "로봇 레이더", "sdv-radar": "SDV 레이더", leisure: "주말 나들이", "nz-drive": "NZ Drive", "fx-radar": "FX Radar", "english-trainer": "영어 훈련",
   planner: "이주 설계실", prv: "PRV 플래너", jobs: "채용 레이더", travel: "여행 레이더", leave: "휴직 캘린더", dividend: "배당·세금", stock: "Stock Timing" };
 function showLauncher() {
   const nav = document.getElementById("launcher");

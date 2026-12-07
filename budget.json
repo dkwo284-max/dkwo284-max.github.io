@@ -1,7 +1,7 @@
 {
   "_설명": "앱별 하루 AI(Gemini) 요청 한도. 2026-11-14부터 앱마다 자기 Google 프로젝트의 키를 쓰므로 한도도 앱별로 따로입니다(공유 예비분 없음). 하루 = 오클랜드(Pacific/Auckland) 00시 리셋. 숫자만 바꾸면 각 앱이 다음 실행부터 따릅니다(합계 = 한도 합 + reserve).",
   "timezone": "Pacific/Auckland",
-  "total": 24,
+  "total": 30,
   "reserve": 0,
   "apps": {
     "daily-brief": {
@@ -18,6 +18,11 @@
       "name": "로봇 레이더",
       "guaranteed": 6,
       "usage": "/Robotics_Radar/data/ai-usage.json"
+    },
+    "sdv-radar": {
+      "name": "SDV 레이더",
+      "guaranteed": 6,
+      "usage": "/SDV-Radar/data/ai-usage.json"
     }
   }
 }

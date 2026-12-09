@@ -90,6 +90,19 @@
         if (n <= 3 && n >= -2) window.hubBell("fx-remit", "💸", `송금 예정 ${n === 0 ? "오늘" : n > 0 ? `D-${n}` : `${-n}일 지남`}: ${rp.dir === "kr2nz" ? Math.round(rp.nextAmt).toLocaleString("ko-KR") + "원" : "NZ$" + Math.round(rp.nextAmt).toLocaleString("en-NZ")}`, "/FX_Radar/#send", `${md(rp.next)} · ${rp.verdict || "FX Radar 정기 송금 계획"}`, 3);
       }
     } catch { /* 무시 */ }
+    // FX Radar 연간 무증빙 송금 한도: 80%·100% (같은 기기의 송금 기록으로 FX Radar 가 계산해 둔 값)
+    try {
+      const ls = JSON.parse(localStorage.getItem("fx.limitState") || "{}");
+      const stale = ls.mode !== "rolling" && ls.to && ls.to < nzDay();   // 해가 바뀌면 초기화
+      if (ls.limit && ls.pct >= 80 && !stale) window.hubBell("fx-limit", ls.pct >= 100 ? "⛔" : "⚠️",
+        ls.pct >= 100 ? "연간 무증빙 송금 한도를 다 썼어요" : `연간 송금 한도 ${Math.round(ls.pct)}% 사용 · 남은 US$${Math.round(ls.rem).toLocaleString("en-US")}`,
+        "/FX_Radar/#send", `${ls.mode === "rolling" ? "최근 12개월" : "1월 1일 기준"} · 넘으면 은행 건당 US$5,000 이하 또는 증빙 송금만`, ls.pct >= 100 ? 1 : 3);
+    } catch { /* 무시 */ }
+    // 외국환거래규정 변경 감지(30일 안) → 송금 한도 숫자 재확인. 감지 이력이 없으면 최근 14일 안 시행된 개정만 안내
+    const rw = await getJson("/FX_Radar/data/rules-watch.json");
+    const rwh = rw?.history?.[0];
+    if (rwh && dDiff(rwh.detected) >= -30) window.hubBell("fx-rules", "📜", `외국환거래규정 개정 감지 · 제${rwh.to?.no}호`, "/FX_Radar/#send", `${md(rwh.detected)} 감지 · 시행 ${rwh.to?.eff} · 송금 한도 숫자 확인 필요`, 2);
+    else if (rw?.current?.eff && dDiff(rw.current.eff) >= -14) window.hubBell("fx-rules", "📜", `외국환거래규정 최근 개정 (시행 ${md(rw.current.eff)})`, "/FX_Radar/#send", `제${rw.current.no}호 · 무증빙 송금 한도가 바뀌었는지 확인 필요`, 6);
     // NZ Drive 면허 전환: 입국 12개월 마감 D-90 안 (전환 완료 전)
     try {
       const cv = JSON.parse(localStorage.getItem("nzdrive.v1") || "{}").convert;

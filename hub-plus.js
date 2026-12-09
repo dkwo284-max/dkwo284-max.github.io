@@ -102,7 +102,7 @@
     const rw = await getJson("/FX_Radar/data/rules-watch.json");
     const rwh = rw?.history?.[0];
     if (rwh && dDiff(rwh.detected) >= -30) window.hubBell("fx-rules", "📜", `외국환거래규정 개정 감지 · 제${rwh.to?.no}호`, "/FX_Radar/#send", `${md(rwh.detected)} 감지 · 시행 ${rwh.to?.eff} · 송금 한도 숫자 확인 필요`, 2);
-    else if (rw?.current?.eff && dDiff(rw.current.eff) >= -14) window.hubBell("fx-rules", "📜", `외국환거래규정 최근 개정 (시행 ${md(rw.current.eff)})`, "/FX_Radar/#send", `제${rw.current.no}호 · 무증빙 송금 한도가 바뀌었는지 확인 필요`, 6);
+    else if (rw?.current?.eff && rw.reviewed_no !== rw.current.no && dDiff(rw.current.eff) >= -14) window.hubBell("fx-rules", "📜", `외국환거래규정 최근 개정 (시행 ${md(rw.current.eff)})`, "/FX_Radar/#send", `제${rw.current.no}호 · 무증빙 송금 한도가 바뀌었는지 확인 필요`, 6);
     // NZ Drive 면허 전환: 입국 12개월 마감 D-90 안 (전환 완료 전)
     try {
       const cv = JSON.parse(localStorage.getItem("nzdrive.v1") || "{}").convert;

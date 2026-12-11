@@ -6,12 +6,10 @@ https://dkwo284-max.github.io/ — 나의 앱 모음 입구.
 - 각 앱은 자기 저장소(예: News_Summary, Whale_Radar)에서 따로 배포되고, 이 페이지는 링크와 상태만 보여줍니다.
 - 이 저장소 이름이 `dkwo284-max.github.io` 여야 루트 주소로 열립니다. Settings → Pages → Source: Deploy from a branch → main / (root).
 
-## 앱별 AI 한도 (budget.json)
+## AI 사용량
 
-세 앱(Daily Brief · 웨일 레이더 · 로봇 레이더)은 각자 자기 Google 프로젝트의 Gemini 키를 씁니다(2026-11-14부터). 한도도 앱별로 따로이고 공유 예비분은 없습니다.
+Daily Brief · 웨일 레이더 · 로봇 레이더 · SDV 레이더는 각자 자기 Google 프로젝트의 Gemini 키와 할당량을 씁니다. 그래서 앱끼리 하루 몫을 나누던 `budget.json` 은 2026-12-11에 없앴고, 앱별 하루 한도도 두지 않습니다.
 
-- `budget.json` 의 `apps.*.guaranteed` = 그 앱의 하루 한도, `reserve` = 0, `total` = 한도 합계.
-- **하루 = 오클랜드(Pacific/Auckland) 00시 리셋.**
-- 각 앱은 실행 전에 이 파일을 읽어 "내 남은 한도"만큼만 Gemini 를 호출합니다(`scripts/budget.py`, 세 저장소에 같은 파일). 이 파일을 읽지 못하면 각 저장소 설정의 안전값을 씁니다.
-- 숫자를 바꾸면 다음 실행부터 적용됩니다. 합계 확인: `total == reserve + Σ guaranteed`.
-- 현재 한도: Daily Brief 12 · 웨일 레이더 6 · 로봇 레이더 6 = 24회/일. (무료 등급 Flash 는 프로젝트당 하루 20회라 그 아래로 둡니다.)
+- 각 앱의 `scripts/budget.py` 는 항상 "한도 없음"을 돌려줍니다(호출 코드는 그대로 둠). 한 번 실행에서 보내는 요청 수 상한(각 앱 설정의 `max_requests_per_run` 등)은 유지합니다.
+- 실제 상한은 Google 프로젝트 할당량입니다. 닿으면(429) 다음 모델로 넘어가거나 그 실행은 AI 없이(규칙·원문) 진행합니다.
+- 이 페이지는 각 앱의 `data/ai-usage.json` 을 읽어 오늘·최근 7일 사용량만 보여줍니다(하루 = 오클랜드 00시).

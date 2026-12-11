@@ -406,48 +406,42 @@ root.innerHTML = APPS.map((a, i) => `
     <p>새 앱을 만들면 여기에 추가돼요.</p>
   </div>`;
 
-// AI(Gemini) 사용량: 예산표(budget.json)와 각 앱의 ai-usage.json 을 읽어 오늘(오클랜드 00시 기준) 사용량과 최근 7일 추이를 보여줌.
-// 앱마다 자기 Gemini 키(프로젝트)를 쓰고, 각 앱은 budget.json 의 자기 하루 한도 안에서만 요청합니다.
+// AI(Gemini) 사용량: 각 앱의 ai-usage.json 을 읽어 오늘(오클랜드 00시 기준) 사용량과 최근 7일 추이를 보여줌.
+// 앱마다 자기 Google 프로젝트의 Gemini 키·할당량을 쓰므로 하루 한도는 두지 않음(2026-12-11~). 막대는 앱끼리 비교용 상대 길이.
 const nzToday = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Pacific/Auckland" });  // YYYY-MM-DD
 async function getJson(url) { try { const r = await fetch(url, { cache: "no-store" }); return r.ok ? await r.json() : null; } catch { return null; } }
 async function loadUsage() {
-  const budget = await getJson("/budget.json");
   const day = nzToday();
   const rows = await Promise.all(APPS.map(async (a) => {
     const u = a.usage ? await getJson(a.usage) : null;
-    const g = budget?.apps?.[a.id]?.guaranteed ?? u?.cap ?? 0;
     const d = u?.days?.[day];
     const days7 = [...Array(7)].map((_, k) => { const dt = new Date(Date.parse(day) - (6 - k) * 864e5).toISOString().slice(0, 10), x = u?.days?.[dt]; return { dt, n: x?.requests ?? 0, runs: x?.runs ?? 0, has: !!x }; });
-    return { a, known: !!u, days7, n: d?.requests ?? 0, runs: d?.runs ?? 0, g, by: d?.by || {}, week: Object.entries(u?.days || {}).sort().slice(-7).reduce((s, [, x]) => s + (x.requests || 0), 0) };
+    return { a, known: !!u, days7, n: d?.requests ?? 0, runs: d?.runs ?? 0, by: d?.by || {}, week: Object.entries(u?.days || {}).sort().slice(-7).reduce((s, [, x]) => s + (x.requests || 0), 0) };
   }));
-  rows.forEach(({ a, known, n, g }) => {   // 하루 한도의 80% 이상 쓰면 상단 경고 (다음 실행·복구가 AI 없이 나갈 수 있음)
-    if (known && g && n >= Math.ceil(g * 0.8)) flag(`ai-${a.id}`, a.name, `오늘 AI ${n}/${g}회 사용${n >= g ? " — 한도를 다 써서 남은 실행은 AI 없이(원문·규칙) 진행" : " — 한도에 거의 닿음"}`);
-  });
-  rows.forEach(({ a, known, n, runs, g }) => {
-    const i = APPS.indexOf(a), el = document.querySelector(`#app-${i} [data-ai]`);
-    const r = rows.find((x) => x.a === a), KIND = { scheduled: "정기", retry: "복구", manual: "수동", side: "부가" };
+  rows.forEach((r) => {
+    const { a, known, n, runs } = r;
+    const i = APPS.indexOf(a), el = document.querySelector(`#app-${i} [data-ai]`), KIND = { scheduled: "정기", retry: "복구", manual: "수동", side: "부가" };
     const by = Object.entries(r.by).filter(([, v]) => v > 0).map(([k, v]) => `${KIND[k] || k} ${v}`).join("·");
-    if (el && known) el.textContent = `AI 오늘 ${n}/${g}회${n > g ? " (한도 초과)" : ""}${by ? ` [${by}]` : ""} · 실행 ${runs}번 · 7일 ${r.week}회`;
+    if (el && known) el.textContent = `AI 오늘 ${n}회${by ? ` [${by}]` : ""} · 실행 ${runs}번 · 7일 ${r.week}회`;
   });
   const known = rows.filter((r) => r.known);
   if (!known.length) return;
   const total = known.reduce((s, r) => s + r.n, 0);
-  const reserveUsed = known.reduce((s, r) => s + Math.max(0, r.n - r.g), 0);
-  const cap = budget?.total ?? known.reduce((s, r) => s + r.g, 0);
-  const reserve = budget?.reserve ?? 0;
+  const top = Math.max(1, ...known.map((r) => r.n));                                   // 오늘 막대: 가장 많이 쓴 앱 = 100%
+  const top7 = Math.max(1, ...known.flatMap((r) => r.days7.map((x) => x.n)));          // 7일 칸: 전체 최댓값 = 100%
   const box = document.getElementById("usage");
   box.hidden = false;
-  // 앱별 한 줄: 오늘 사용 막대 + 최근 7일(막대 높이 = 그날 요청 수, 빈 칸 = 실행 기록 없음, 빨강 = 한도 초과)
+  // 앱별 한 줄: 오늘 사용 막대 + 최근 7일(막대 높이 = 그날 요청 수, 빈 칸 = 실행 기록 없음)
   const strip = (r) => `<span class="u7" role="img" aria-label="최근 7일 AI 요청 ${r.days7.map((x) => x.n).join(", ")}회">${r.days7.map((x) => {
-    const hgt = x.has ? Math.max(12, Math.min(100, r.g ? x.n / r.g * 100 : 0)) : 0;
-    return `<i class="${!x.has ? "no" : x.n > r.g ? "over" : ""}" title="${mdOf(x.dt)} · 요청 ${x.n}회 · 실행 ${x.runs}번" style="--h:${hgt.toFixed(0)}%"></i>`;
+    const hgt = x.has ? Math.max(12, Math.min(100, x.n / top7 * 100)) : 0;
+    return `<i class="${!x.has ? "no" : ""}" title="${mdOf(x.dt)} · 요청 ${x.n}회 · 실행 ${x.runs}번" style="--h:${hgt.toFixed(0)}%"></i>`;
   }).join("")}</span>`;
-  aiSum = `AI 오늘 ${total}/${cap}회`; sumLine();
-  box.innerHTML = `오늘 Gemini 사용 <b>${total}회</b> / 하루 한도 합계 ${cap}회${reserve ? ` · 공유 예비분 ${Math.min(reserveUsed, reserve)}/${reserve}회 사용` : ""}
+  aiSum = `AI 오늘 ${total}회`; sumLine();
+  box.innerHTML = `오늘 Gemini 사용 <b>${total}회</b> · 하루 한도 없음
     <div class="urows">${known.map((r) => `<div class="urow"><span class="un">${esc(r.a.name)}</span>
-      <span class="bar" aria-hidden="true"><i class="${r.n > r.g ? "over" : ""}" style="width:${Math.min(100, r.g ? r.n / r.g * 100 : 0).toFixed(0)}%"></i></span>
-      <span class="uv">${r.n}/${r.g}</span>${strip(r)}</div>`).join("")}</div>
-    <small>막대는 오늘 사용량, 오른쪽 7칸은 최근 7일 요청 수입니다. 앱마다 자기 Gemini 키를 쓰고 한도도 따로예요. 하루는 오클랜드 00시에 새로 시작합니다.</small>`;
+      <span class="bar" aria-hidden="true"><i style="width:${(r.n / top * 100).toFixed(0)}%"></i></span>
+      <span class="uv">${r.n}회</span>${strip(r)}</div>`).join("")}</div>
+    <small>막대는 오늘 사용량(앱끼리 비교), 오른쪽 7칸은 최근 7일 요청 수입니다. 앱마다 자기 Google 프로젝트의 Gemini 키와 할당량을 써서 앱별 하루 한도는 두지 않아요. 하루는 오클랜드 00시에 새로 시작합니다.</small>`;
 }
 loadUsage();
 

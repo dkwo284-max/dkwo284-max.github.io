@@ -315,8 +315,8 @@ const TOOLS = [
     desc: "오클랜드 학군·학교(EQI·NCEA) 분석, 이주 경로 추천, 기간·비용 시뮬레이션, 상담 요약", note: "데이터 갱신 시 수동 · 소스 migration-planner", every: "quarterly" },
   { id: "prv", name: "영구영주권 체류 플래너", icon: "prv-192.png", href: "https://claude.ai/artifact/BxteZdapkWvUsvCL7DueRc",
     desc: "주신청자별 PRV 신청 가능일·체류일수·주택/고용 경로 점검, 정책 Q&A", note: "현행 INZ 기준 · 백업 migration-planner/backup", every: "quarterly" },
-  { id: "jobs", name: "오클랜드 채용 레이더", icon: "jobs-192.png", href: "https://claude.ai/artifact/GWkSrPbrmGb6HwGTuSSQhn",
-    desc: "오클랜드 채용 공고, 영주권 적격 TOP5, 지원 현황, CV·면접 준비", note: "매일 05:07 갱신 · 소스 Job-Radar", every: "daily", ready: "06:30", autoRecord: false, sched: { at: "05:07" } },
+  { id: "jobs", name: "커리어 레이더", icon: "jobs-192.png", href: "https://claude.ai/artifact/GWkSrPbrmGb6HwGTuSSQhn",
+    desc: "오클랜드 채용 공고, 영주권 적격 TOP5, 지원 현황, CV·면접 준비 + 주간 AI 트렌드", note: "공고 매일 05:07 · AI 트렌드 월요일 · 소스 Job-Radar", every: "daily", ready: "06:30", autoRecord: false, sched: { at: "05:07" } },
   { id: "travel", name: "오클랜드 여행 레이더", icon: "travel-192.png", href: "https://claude.ai/artifact/DEcPVo14CSW9wa92RdCB75",
     desc: "인천 직항·세계 최저가 항공권, 오클랜드 출항 크루즈, F1 일정", note: "매주 금요일 갱신", every: "weekly", autoRecord: false, sched: { at: "08:46", dow: 5 } },
   { id: "leave", name: "휴직 연차 캘린더", icon: "leave-192.png", href: "https://claude.ai/code/artifact/6dbf428c-b06f-47b9-b2c8-9139fbca5e85",
@@ -362,7 +362,7 @@ const root = document.getElementById("apps");
 // 앱 색(오늘 볼 것의 띠)·짧은 이름(아이콘 아래)
 const APP_COLOR = { "daily-brief": "#2563eb", "whale-radar": "#0f172a", "robotics-radar": "#111827", "sdv-radar": "#1e3a8a", leisure: "#10b981", "nz-drive": "#1f4fa0", "fx-radar": "#0f766e", "english-trainer": "#0f766e" };
 const SHORT = { "daily-brief": "데일리 브리프", "whale-radar": "웨일 레이더", "robotics-radar": "로봇 레이더", "sdv-radar": "SDV 레이더", leisure: "주말 나들이", "nz-drive": "NZ Drive", "fx-radar": "FX Radar", "english-trainer": "영어 훈련",
-  planner: "이주 설계실", prv: "PRV 플래너", jobs: "채용 레이더", travel: "여행 레이더", leave: "휴직 캘린더", dividend: "배당·세금", stock: "Stock Timing" };
+  planner: "이주 설계실", prv: "PRV 플래너", jobs: "커리어 레이더", travel: "여행 레이더", leave: "휴직 캘린더", dividend: "배당·세금", stock: "Stock Timing" };
 function showLauncher() {
   const nav = document.getElementById("launcher");
   const item = (x, href, priv) => `<a href="${esc(href)}" data-l="${esc(x.id)}"${priv ? ' target="_blank" rel="noopener"' : ""}><span class="lic"><img src="${esc(x.icon)}" alt="" width="56" height="56"><i class="ldot" aria-hidden="true"></i>${priv ? '<span class="lock" aria-label="비공개">🔒</span>' : ""}</span><span class="ln">${esc(SHORT[x.id] || x.name)}</span></a>`;

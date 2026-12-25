@@ -330,6 +330,8 @@ const TOOLS = [
     note: "Cloudflare 로그인 필요 · 금리 데이터는 FOMC·금통위 다음 날 반영(매월 1일 점검) · 소스 Stock_Advisor", sched: { label: "회의 다음 날 + 매월 1일" } },
   { id: "mail", name: "받은 메일 정리", icon: "mail-192.png", href: "https://claude.ai/artifact/7fn11QGUcDuwKGzXZrzeXf",
     desc: "지메일 받은편지함을 카테고리별로 나누고 메일마다 필요한 조치를 제안: 지금 볼 메일, 부동산 칸, 광고는 맨 아래 접힌 칸. 읽기 전용이라 메일 발송 기능 없음", note: "매시 41분 새 메일 자동 정리 · 받은 메일의 제목·요약만 저장", sched: { label: "매시간 41분" } },
+  { id: "interpreter", name: "실시간 회의 통역", icon: "interpreter-192.png", href: "https://claude.ai/artifact/NPHcUHR4DpzjwQLo6wesAr",
+    desc: "영어 회의·강의를 들으면서 한국어로 실시간 번역하고 녹음. 녹음별 요약과 질문, 강의자료(PDF·PPT) 용어 참고, 영어 인식기 3종 비교", note: "Claude 앱에서는 마이크가 안 되니 Chrome에서 열기 · 녹음은 듣는 기기에만 저장", sched: { label: "켤 때만 동작" } },
 ];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const rel = (iso) => {
@@ -366,7 +368,7 @@ const root = document.getElementById("apps");
 // 앱 색(오늘 볼 것의 띠)·짧은 이름(아이콘 아래)
 const APP_COLOR = { "daily-brief": "#2563eb", "whale-radar": "#0f172a", "robotics-radar": "#111827", "sdv-radar": "#1e3a8a", leisure: "#10b981", "nz-drive": "#1f4fa0", "fx-radar": "#0f766e", "english-trainer": "#0f766e" };
 const SHORT = { "daily-brief": "데일리 브리프", "whale-radar": "웨일 레이더", "robotics-radar": "로봇 레이더", "sdv-radar": "SDV 레이더", leisure: "주말 나들이", "nz-drive": "NZ Drive", "fx-radar": "FX Radar", "english-trainer": "영어 훈련",
-  planner: "이주 설계실", prv: "PRV 플래너", jobs: "커리어 레이더", travel: "여행 레이더", residency: "체류 마스터", leave: "휴직 캘린더", dividend: "배당·세금", stock: "Stock Timing", mail: "메일 정리" };
+  planner: "이주 설계실", prv: "PRV 플래너", jobs: "커리어 레이더", travel: "여행 레이더", residency: "체류 마스터", leave: "휴직 캘린더", dividend: "배당·세금", stock: "Stock Timing", mail: "메일 정리", interpreter: "회의 통역" };
 function showLauncher() {
   const nav = document.getElementById("launcher");
   const item = (x, href, priv) => `<a href="${esc(href)}" data-l="${esc(x.id)}"${priv ? ' target="_blank" rel="noopener"' : ""}><span class="lic"><img src="${esc(x.icon)}" alt="" width="56" height="56"><i class="ldot" aria-hidden="true"></i>${priv ? '<span class="lock" aria-label="비공개">🔒</span>' : ""}</span><span class="ln">${esc(SHORT[x.id] || x.name)}</span></a>`;

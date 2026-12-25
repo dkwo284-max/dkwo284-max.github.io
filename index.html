@@ -312,11 +312,11 @@ const APPS = [
 // 새 도구를 만들면 여기에 한 줄 추가. repo 는 소스·수집기가 있는 비공개 저장소(없으면 생략).
 const TOOLS = [
   { id: "planner", name: "뉴질랜드 이주 설계실", icon: "planner-192.png", href: "https://claude.ai/artifact/6qnLL7cfUe3gqYtzavKq7o",
-    desc: "오클랜드 학군·학교(EQI·NCEA) 분석, 이주 경로 추천, 기간·비용 시뮬레이션, 상담 요약", note: "데이터 갱신 시 수동 · 소스 migration-planner", every: "quarterly" },
+    desc: "필요한 돈과 영주권 시기(넉넉·보통·빠듯), 아이별 학교 일정, 학군 지도·학교 성취도·인종 구성, 후보 동네 3곳 비교, 상담 요약", note: "데이터 갱신 시 수동 · 소스 migration-planner", every: "quarterly" },
   { id: "prv", name: "영구영주권 체류 플래너", icon: "prv-192.png", href: "https://claude.ai/artifact/BxteZdapkWvUsvCL7DueRc",
     desc: "주신청자별 PRV 신청 가능일·체류일수·주택/고용 경로 점검, 정책 Q&A", note: "현행 INZ 기준 · 백업 migration-planner/backup", every: "quarterly" },
   { id: "jobs", name: "커리어 레이더", icon: "jobs-192.png", href: "https://claude.ai/artifact/GWkSrPbrmGb6HwGTuSSQhn",
-    desc: "오클랜드 채용 공고, 영주권 적격 TOP5, 지원 현황, CV·면접 준비 + 주간 AI 트렌드(회사별 한눈 보드·12주 흐름·새 소식 우선)", note: "공고 매일 05:07 · AI 트렌드 월요일 · 소스 Job-Radar", every: "daily", ready: "06:30", autoRecord: false, sched: { at: "05:07" } },
+    desc: "오늘 지원할 1건과 다음 연락 날짜, 네 도시 채용 공고와 회사 순위, 지원 진행, CV·면접 준비, 시장 지형과 주간 AI 트렌드", note: "공고 매주 금요일 05:07(월요일 점검) · AI 트렌드 월요일 · 소스 Job-Radar", every: "weekly", autoRecord: false, sched: { at: "05:07", dow: 5 } },
   { id: "travel", name: "오클랜드 여행 레이더", icon: "travel-192.png", href: "https://claude.ai/artifact/DEcPVo14CSW9wa92RdCB75",
     desc: "인천 직항·세계 최저가 항공권, 오클랜드 출항 크루즈, F1 일정", note: "매주 금요일 갱신", every: "weekly", autoRecord: false, sched: { at: "08:46", dow: 5 } },
   { id: "residency", name: "체류·거주 마스터", icon: "residency-192.png", href: "https://claude.ai/artifact/24qf2YbpKLFZPQCxSAAzYr",

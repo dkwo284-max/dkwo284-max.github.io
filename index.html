@@ -698,7 +698,7 @@ APPS.forEach(async (a, i) => {
 });
 }
 
-// 예약 작업과 AI 모델: ai-jobs.json 은 확인한 날의 기록이라 스스로 갱신되지 않음. 작업 이름·시각·모델만 담음(지시문·계정·번호 없음)
+// 예약 작업과 AI 모델: ai-jobs.json 은 '예약 작업 목록 자동 갱신' 작업이 매일 실제 설정과 맞춤. 작업 이름·시각·모델만 담음(지시문·계정·번호 없음)
 async function showJobs() {
   const d = await getJson("/ai-jobs.json"), box = document.getElementById("jobsBox");
   if (!d || !box) return;
@@ -717,7 +717,7 @@ async function showJobs() {
         g.noai?.length ? `<li class="off"><small>AI 를 쓰지 않는 작업: ${esc(g.noai.join(", "))}</small></li>` : ""}</ul>`;
     }).join("")
     + `<p class="jfoot">예약 작업이 없는 앱: ${esc((d.none || []).map(name).join(", "))}</p>
-    <p class="jfoot">확인한 날 ${esc(d.checked)} (자동으로 갱신되지 않아요). '지정 안 함'은 실행할 때의 기본 모델로 돌아요. ${esc(d.note || "")}</p>`;
+    <p class="jfoot">확인한 날 ${esc(d.checked)} (매일 확인해 달라진 것만 고쳐요). '지정 안 함'은 실행할 때의 기본 모델로 돌아요. ${esc(d.note || "")}</p>`;
   box.hidden = false;
 }
 

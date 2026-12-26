@@ -162,6 +162,21 @@ footer { margin-top: 28px; color: var(--muted); font-size: .8rem; }
 .today3 a.t3.warn b { color: #b42318; }
 @media (prefers-color-scheme: dark) { .today3 a.t3.warn b { color: #ffb4ab; } }
 footer a { color: var(--accent); }
+/* 예약 작업과 AI 모델 */
+.jobs { padding: 0 14px 12px; font-size: .84rem; }
+.jobs .jsum { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 4px; }
+.jobs h3 { display: flex; align-items: center; gap: 8px; margin: 14px 0 2px; font-size: .9rem; }
+.jobs h3 img { width: 22px; height: 22px; border-radius: 6px; }
+.jobs ul { list-style: none; margin: 0; padding: 0; }
+.jobs li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: start; padding: 7px 0; border-top: 1px solid var(--line); }
+.jobs li b { display: block; font-weight: 600; line-height: 1.35; word-break: keep-all; }
+.jobs li small, .jobs .jfoot { display: block; color: var(--muted); font-size: .74rem; line-height: 1.4; word-break: keep-all; }
+.jobs li .js, .jobs li.off { grid-column: 1 / -1; }
+.jobs .jfoot { margin-top: 12px; }
+.jm { font-size: .72rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; white-space: nowrap; border: 1px solid transparent; }
+.jm.claude { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.jm.gemini { color: var(--ok); background: var(--ok-bg); }
+.jm.unset { color: var(--wait); background: var(--wait-bg); }
 </style>
 </head>
 <body>
@@ -182,6 +197,7 @@ footer a { color: var(--accent); }
   <details class="fold" id="statusBox"><summary>갱신 현황 · AI 사용량</summary>
     <section class="board" id="board" hidden aria-label="앱 갱신 현황"></section>
     <section class="usage" id="usage" hidden style="margin-top:12px"></section></details>
+  <details class="fold" id="jobsBox" hidden><summary>예약 작업 · AI 모델</summary><section class="jobs" id="jobs"></section></details>
   <p class="hello" id="hello" hidden>개인 앱 모음 페이지입니다.</p>
   <footer id="foot" hidden>
     모든 앱은 GitHub Actions 가 정해진 시각에 데이터를 만들고 GitHub Pages 로 배포합니다. 홈 화면에 추가하면 앱처럼 열려요.
@@ -682,8 +698,31 @@ APPS.forEach(async (a, i) => {
 });
 }
 
+// 예약 작업과 AI 모델: ai-jobs.json 은 확인한 날의 기록이라 스스로 갱신되지 않음. 작업 이름·시각·모델만 담음(지시문·계정·번호 없음)
+async function showJobs() {
+  const d = await getJson("/ai-jobs.json"), box = document.getElementById("jobsBox");
+  if (!d || !box) return;
+  const all = [...APPS, ...TOOLS, { id: "hub", icon: "icon.svg", name: "마이허브" }];
+  const name = (id) => SHORT[id] || all.find((a) => a.id === id)?.name || id;
+  const kind = (m) => (m.startsWith("Claude") ? "claude" : m.startsWith("Gemini") ? "gemini" : "unset");
+  const jobs = d.groups.flatMap((g) => g.jobs);
+  const sum = [["Claude Opus", "claude"], ["Claude Sonnet", "claude"], ["Gemini", "gemini"], ["지정 안 함", "unset"]]
+    .map(([f, c]) => [f, c, jobs.filter((j) => j.m.startsWith(f)).length]).filter((x) => x[2]);
+  const row = (j) => `<li><span><b>${esc(j.n)}</b><small>${esc(j.t)} · ${j.by === "claude" ? "Claude 예약 작업" : "GitHub"}</small></span>
+    <span class="jm ${kind(j.m)}">${esc(j.m)}</span>${j.s ? `<small class="js">${esc(j.s)}</small>` : ""}</li>`;
+  document.getElementById("jobs").innerHTML = `<p class="jsum">${sum.map(([f, c, n]) => `<span class="jm ${c}">${esc(f)} ${n}개</span>`).join("")}</p>`
+    + d.groups.map((g) => {
+      const ids = [g.app, ...(g.also || [])], a = all.find((x) => x.id === g.app);
+      return `<h3>${a ? `<img src="${esc(a.icon)}" alt="">` : ""}${esc(ids.map(name).join(" · "))}</h3><ul>${g.jobs.map(row).join("")}${
+        g.noai?.length ? `<li class="off"><small>AI 를 쓰지 않는 작업: ${esc(g.noai.join(", "))}</small></li>` : ""}</ul>`;
+    }).join("")
+    + `<p class="jfoot">예약 작업이 없는 앱: ${esc((d.none || []).map(name).join(", "))}</p>
+    <p class="jfoot">확인한 날 ${esc(d.checked)} (자동으로 갱신되지 않아요). '지정 안 함'은 실행할 때의 기본 모델로 돌아요. ${esc(d.note || "")}</p>`;
+  box.hidden = false;
+}
+
 devMode().then((dev) => {
-  if (dev) { showApps(); window.hubPlusInit?.(); document.getElementById("foot").hidden = false; }
+  if (dev) { showApps(); showJobs(); window.hubPlusInit?.(); document.getElementById("foot").hidden = false; }
   else document.getElementById("hello").hidden = false;
 });
 </script>

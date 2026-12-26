@@ -6,6 +6,10 @@ https://dkwo284-max.github.io/ — 나의 앱 모음 입구.
 - 각 앱은 자기 저장소(예: News_Summary, Whale_Radar)에서 따로 배포되고, 이 페이지는 링크와 상태만 보여줍니다.
 - 이 저장소 이름이 `dkwo284-max.github.io` 여야 루트 주소로 열립니다. Settings → Pages → Source: Deploy from a branch → main / (root).
 
+## 예약 작업 · AI 모델
+
+`ai-jobs.json` 은 예약 작업(Claude 예약 작업·GitHub 정기 실행)과 쓰는 모델을 **확인한 날에 손으로 적은 기록**입니다. 스스로 갱신되지 않으니 작업을 바꾸면 이 파일과 `checked` 날짜도 고칩니다. 공개 파일이라 지시문·계정·번호 같은 것은 넣지 않습니다.
+
 ## AI 사용량
 
 Daily Brief · 웨일 레이더 · 로봇 레이더 · SDV 레이더는 각자 자기 Google 프로젝트의 Gemini 키와 할당량을 씁니다. 그래서 앱끼리 하루 몫을 나누던 `budget.json` 은 2026-12-11에 없앴고, 앱별 하루 한도도 두지 않습니다.

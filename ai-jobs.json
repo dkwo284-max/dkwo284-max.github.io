@@ -64,14 +64,14 @@
      "by": "claude",
      "n": "정당·이민정책 주간 갱신",
      "t": "월 11:43",
-     "m": "지정 안 함",
+     "m": "Claude Sonnet 5.6",
      "s": "지난 실행은 사용 한도로 실패"
     },
     {
      "by": "claude",
      "n": "자동차 인기 차종 갱신",
      "t": "매월 1일 14:17",
-     "m": "지정 안 함",
+     "m": "Claude Sonnet 5.6",
      "s": "아직 실행 전"
     }
    ],
@@ -99,19 +99,19 @@
      "by": "claude",
      "n": "ETF 한국어 해설",
      "t": "매일 11:00",
-     "m": "Claude Sonnet 5.5"
+     "m": "Claude Sonnet 5.6"
     },
     {
      "by": "claude",
      "n": "패권 레이더 주간 갱신",
      "t": "월 07:17",
-     "m": "Claude Sonnet 5.5"
+     "m": "Claude Sonnet 5.6"
     },
     {
      "by": "claude",
      "n": "글로벌 주간 갱신·해설",
      "t": "월 09:43",
-     "m": "Claude Sonnet 5.5",
+     "m": "Claude Sonnet 5.6",
      "s": "지난 실행은 사용 한도로 실패"
     },
     {
@@ -174,7 +174,7 @@
      "by": "claude",
      "n": "은행 탭 금리 재확인",
      "t": "월 14:17",
-     "m": "지정 안 함",
+     "m": "Claude Sonnet 5.6",
      "s": "지난 실행은 사용 한도로 실패"
     }
    ],
@@ -196,7 +196,7 @@
      "by": "claude",
      "n": "금리 데이터 월간 점검",
      "t": "매월 1일 12:47",
-     "m": "Claude Sonnet 5.5"
+     "m": "Claude Sonnet 5.6"
     },
     {
      "by": "claude",
@@ -236,14 +236,14 @@
      "by": "claude",
      "n": "AI 트렌드 자료 전달",
      "t": "월 07:43",
-     "m": "지정 안 함",
+     "m": "Claude Sonnet 5.6",
      "s": "지난 실행은 사용 한도로 실패"
     },
     {
      "by": "claude",
      "n": "시장 지형 자료 전달",
      "t": "5일·21일 07:13",
-     "m": "지정 안 함",
+     "m": "Claude Sonnet 5.6",
      "s": "지난 실행은 사용 한도로 실패"
     },
     {
@@ -272,7 +272,7 @@
      "by": "claude",
      "n": "갱신 확인 (안 됐을 때 카톡)",
      "t": "금 13:37",
-     "m": "Claude Opus 5.6"
+     "m": "Claude Sonnet 5.6"
     }
    ]
   },
@@ -283,13 +283,13 @@
      "by": "claude",
      "n": "INZ 처리 기간·SMC·경로 전달",
      "t": "매일 06:37",
-     "m": "Claude Sonnet 5.5"
+     "m": "Claude Sonnet 5.6"
     },
     {
      "by": "claude",
      "n": "이민 정책 변화 반영",
      "t": "월 10:19",
-     "m": "Claude Sonnet 5.5",
+     "m": "Claude Sonnet 5.6",
      "s": "지난 실행은 사용 한도로 실패"
     }
    ]
@@ -304,7 +304,7 @@
      "by": "claude",
      "n": "휴직 캘린더·체류 기록 → 연동 앱 전달",
      "t": "매일 05:43",
-     "m": "Claude Sonnet 5.5"
+     "m": "Claude Sonnet 5.6"
     },
     {
      "by": "claude",
@@ -322,13 +322,13 @@
      "by": "claude",
      "n": "배당·세금 일정 카톡",
      "t": "월 08:37",
-     "m": "Claude Opus 5.6"
+     "m": "Claude Sonnet 5.6"
     },
     {
      "by": "claude",
      "n": "시세·환율 전달",
      "t": "화~토 07:17",
-     "m": "Claude Sonnet 5.5"
+     "m": "Claude Sonnet 5.6"
     }
    ]
   },

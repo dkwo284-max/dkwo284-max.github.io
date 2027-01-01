@@ -35,20 +35,23 @@ h1 { margin: 0; font-size: 1.4rem; }
 .today { margin: 0 0 20px; color: var(--muted); font-size: .92rem; }
 .fxbar { display: flex; gap: 8px; margin: -12px 0 16px; flex-wrap: wrap; }
 .fxbar[hidden] { display: none; }
-.fxbar a { flex: 1 1 140px; display: flex; flex-direction: column; gap: 1px; padding: 9px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--text); text-decoration: none; box-shadow: var(--shadow); }
+.fxbar .fx { position: relative; flex: 1 1 140px; display: flex; flex-direction: column; gap: 1px; padding: 9px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--text); text-decoration: none; box-shadow: var(--shadow); }
 .fxbar .fl { font-size: .75rem; color: var(--muted); white-space: nowrap; }
 .fxbar .fl b { font-weight: 600; color: var(--ok); }
 .fxbar .fv { font-size: 1.12rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .fxbar .fc { font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .fxbar { --dn: var(--down, #2563eb); --hi: var(--up, #dc2626); }   /* 내림·최저 파랑, 오름·최고 빨강 */
 .fxbar .fc.up { color: var(--hi); } .fxbar .fc.down { color: var(--dn); }
-.fxbar a { min-width: 0; } .fxbar .fv, .fxbar .fc { white-space: nowrap; }
-.fxbar .rg { position: relative; display: block; height: 4px; margin: 6px 0 4px; border-radius: 2px; background: linear-gradient(90deg, var(--dn), var(--line) 50%, var(--hi)); }
+.fxbar .fx { min-width: 0; } .fxbar .fx > a { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }   /* 글씨가 링크 안에 있으면 삼성 인터넷 고대비 모드가 모두 초록으로 칠해서 링크를 위에 덮음 */
+.fxbar .fv, .fxbar .fc { white-space: nowrap; }
+.fxbar .rg { position: relative; display: block; height: 4px; margin: 6px 0 4px; }
+.fxbar .rg img { display: block; width: 100%; height: 4px; border-radius: 2px; }   /* 배경색은 고대비·강제 어두운 화면에서 지워져서 그림으로 */
+@media (forced-colors: active) { .fxbar .rg i { forced-color-adjust: none; background: CanvasText !important; box-shadow: 0 0 0 2px Canvas !important; } }
 .fxbar .rg i { position: absolute; top: -3px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 2px var(--surface); }
 .fxbar .lh { display: flex; justify-content: space-between; gap: 4px; font-size: .68rem; line-height: 1.3; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .fxbar .lh > :first-child { color: var(--dn); } .fxbar .lh > :last-child { color: var(--hi); } .fxbar .lh .new { font-weight: 700; }
 @media (max-width: 480px) { .fxbar .lh .h { display: none; } }
-@media (max-width: 380px) { .fxbar { gap: 6px; } .fxbar a { padding: 9px; } .fxbar .fc { font-size: .68rem; } .fxbar .lh { font-size: .64rem; } }
+@media (max-width: 380px) { .fxbar { gap: 6px; } .fxbar .fx { padding: 9px; } .fxbar .fc { font-size: .68rem; } .fxbar .lh { font-size: .64rem; } }
 @media (max-width: 345px) { .fxbar .lh .y, .fxbar .lh .g { display: none; } }
 .apps { display: grid; gap: 12px; grid-template-columns: 1fr; }
 @media (min-width: 600px) { .apps { grid-template-columns: 1fr 1fr; } }
@@ -754,6 +757,19 @@ devMode().then((dev) => {
       for (const [k, v] of [["nzd", n], ["usd", n && x ? n / x : 0]]) { if (!(v > 0)) continue; const o = out[k] ||= { lo: v, hi: v, ld: d, hd: d }; if (v < o.lo) { o.lo = v; o.ld = d; } if (v > o.hi) { o.hi = v; o.hd = d; } } });
     return out;
   })();
+  // 장중에 찍은 값: 30분마다 서버가 남긴 날마다의 [최저, 최고] + 이 기기가 화면에서 본 값. 마감가만 보면 잠깐 찍은 최저를 잊는다
+  const SEEN = "hub.fxseen", today = () => new Date().toISOString().slice(0, 10), from = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
+  const mine = (() => { try { const v = JSON.parse(localStorage.getItem(SEEN)); return v && typeof v === "object" ? v : {}; } catch { return {}; } })();
+  const widen = (k, day, a, b) => {
+    const o = year[k]; if (!o || !(day > from) || !(a > o.lo * .92) || !(b < o.hi * 1.08)) return;   // 잘못 찍힌 값 제외
+    const d = day.slice(5).replace("-", "/"); if (a < o.lo) { o.lo = a; o.ld = d; } if (b > o.hi) { o.hi = b; o.hd = d; }
+  };
+  const took = async () => { const s = (await get("https://raw.githubusercontent.com/dkwo284-max/News_Summary/live/market-live.json"))?.fx?.seen;
+    for (const [k, p] of [["nzd", "NZDKRW"], ["usd", "USDKRW"]]) for (const [d, v] of Object.entries(s?.[p] || {})) widen(k, d, +v[0], +v[1]); };
+  for (const k of ["nzd", "usd"]) for (const [d, v] of Object.entries(mine[k] || {})) if (d > from) widen(k, d, +v?.[0], +v?.[1]); else delete mine[k][d];
+  const note = (k, v) => { const o = year[k]; if (!o || !(v > o.lo * .92 && v < o.hi * 1.08)) return; const m = mine[k] ||= {}, d = today(), a = m[d] || [v, v]; m[d] = [Math.min(a[0], v), Math.max(a[1], v)];
+    try { localStorage.setItem(SEEN, JSON.stringify(mine)); } catch { /* 저장이 막힌 브라우저 */ } widen(k, d, v, v); };
+  const BAR = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="4" preserveAspectRatio="none" viewBox="0 0 100 4"><defs><linearGradient id="g"><stop stop-color="#3b82f6"/><stop offset=".5" stop-color="#94a3b8" stop-opacity=".45"/><stop offset="1" stop-color="#ef4444"/></linearGradient></defs><rect width="100" height="4" fill="url(#g)"/></svg>');
   const live = async (base) => {
     const c = await get(`https://api.coinbase.com/v2/exchange-rates?currency=${base}`);
     let v = Number(c?.data?.rates?.KRW); if (Number.isFinite(v) && v > 0) return { v, src: "실시간" };
@@ -765,23 +781,25 @@ devMode().then((dev) => {
   const card = (flag, label, cur, ref, src, yr) => {
     const x = ref ? cur - ref : 0, cls = !ref ? "" : x > 0 ? "up" : x < 0 ? "down" : "";
     const ch = ref ? `${x > 0 ? "▲" : x < 0 ? "▼" : "＝"}${Math.abs(x).toFixed(2)} (${close.day} 대비)` : src;
-    // 1년 최저~최고 사이에서 지금 자리. 지금이 마감가 최저·최고를 벗어나면 그 값이 새 최저·최고이므로 지금 값을 쓰고 '갱신'이라고 씀
-    const ok = yr && yr.hi > yr.lo, at = ok ? Math.max(0, Math.min(1, (cur - yr.lo) / (yr.hi - yr.lo))) : 0, nl = ok && cur < yr.lo, nh = ok && cur > yr.hi;
+    // 1년 최저~최고(장중 포함) 사이에서 지금 자리. 지금이 그 최저·최고와 같거나 벗어났을 때만 '갱신'이라고 쓰고, 되돌아오면 찍었던 값이 그대로 남는다
+    const ok = yr && yr.hi > yr.lo, at = ok ? Math.max(0, Math.min(1, (cur - yr.lo) / (yr.hi - yr.lo))) : 0, td = today().slice(5).replace("-", "/"), nl = ok && (cur < yr.lo || (cur === yr.lo && yr.ld === td)), nh = ok && (cur > yr.hi || (cur === yr.hi && yr.hd === td));
     const lo = ok && `<span${nl ? ' class="new"' : ""}>${nl ? "" : '<span class="y">1년 </span>'}최저${nl ? '<span class="g"> 갱신</span>' : ""} ${fmt(nl ? cur : yr.lo)}</span>`;
     const hi = ok && `<span${nh ? ' class="new"' : ""}><span class="h">최고${nh ? " 갱신" : ""} </span>${fmt(nh ? cur : yr.hi)}</span>`;   // 좁은 폰에서는 '최고' 글자를 빼고 숫자만
-    return `<a href="/FX_Radar/" title="${src}${ok ? ` · 최근 1년 마감가 최저 ${fmt(yr.lo)}원 (${yr.ld}), 최고 ${fmt(yr.hi)}원 (${yr.hd})` : ""}"><span class="fl">${flag} ${label}${ref ? ` · <b>${src}</b>` : ""}</span><span class="fv">${fmt(cur)}원</span><span class="fc ${cls}">${ch}</span>${ok
-      ? `<span class="rg" aria-hidden="true"><i style="left:calc(5px + ${at.toFixed(3)} * (100% - 10px))"></i></span><span class="lh">${lo}${hi}</span>` : ""}</a>`;
+    return `<div class="fx"><a href="/FX_Radar/" aria-label="${label} ${fmt(cur)}원, FX 레이더 열기" title="${src}${ok ? ` · 최근 1년 최저 ${fmt(yr.lo)}원 (${yr.ld}), 최고 ${fmt(yr.hi)}원 (${yr.hd})` : ""}"></a><span class="fl">${flag} ${label}${ref ? ` · <b>${src}</b>` : ""}</span><span class="fv">${fmt(cur)}원</span><span class="fc ${cls}">${ch}</span>${ok
+      ? `<span class="rg" aria-hidden="true"><img src="${BAR}" alt=""><i style="left:calc(5px + ${at.toFixed(3)} * (100% - 10px))"></i></span><span class="lh">${lo}${hi}</span>` : ""}</div>`;
   };
   const draw = async () => {
     const [n, d] = await Promise.all([live("NZD"), live("USD")]);
     const nz = n || (close.nzd ? { v: close.nzd, src: `${close.day} 마감` } : null);
     const us = d || (close.usd ? { v: close.usd, src: `${close.day} 마감` } : null);
     if (!nz && !us) return;
+    if (n?.src === "실시간") note("nzd", n.v); if (d?.src === "실시간") note("usd", d.v);
     const t = new Date().toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" });
     box.innerHTML = (nz ? card("🇳🇿", "1 NZD", nz.v, n ? close.nzd : null, n ? (n.src === "실시간" ? t : n.src) : nz.src, year.nzd) : "")
       + (us ? card("🇺🇸", "1 USD", us.v, d ? close.usd : null, d ? (d.src === "실시간" ? t : d.src) : us.src, year.usd) : "");
     box.hidden = false;
   };
+  await Promise.race([took(), new Promise((r) => setTimeout(r, 1500))]);   // 늦으면 먼저 그리고 다음 번에 반영
   await draw();
   setInterval(() => { if (document.visibilityState === "visible") draw(); }, 60000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") draw(); });

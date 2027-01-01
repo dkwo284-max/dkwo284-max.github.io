@@ -765,10 +765,10 @@ devMode().then((dev) => {
   const card = (flag, label, cur, ref, src, yr) => {
     const x = ref ? cur - ref : 0, cls = !ref ? "" : x > 0 ? "up" : x < 0 ? "down" : "";
     const ch = ref ? `${x > 0 ? "▲" : x < 0 ? "▼" : "＝"}${Math.abs(x).toFixed(2)} (${close.day} 대비)` : src;
-    // 1년 최저~최고 사이에서 지금 자리. 마감가를 벗어나면 끝에 붙이고 '갱신'이라고 씀
+    // 1년 최저~최고 사이에서 지금 자리. 지금이 마감가 최저·최고를 벗어나면 그 값이 새 최저·최고이므로 지금 값을 쓰고 '갱신'이라고 씀
     const ok = yr && yr.hi > yr.lo, at = ok ? Math.max(0, Math.min(1, (cur - yr.lo) / (yr.hi - yr.lo))) : 0, nl = ok && cur < yr.lo, nh = ok && cur > yr.hi;
-    const lo = ok && `<span${nl ? ' class="new"' : ""}>${nl ? "" : '<span class="y">1년 </span>'}최저${nl ? '<span class="g"> 갱신</span>' : ""} ${fmt(yr.lo)}</span>`;
-    const hi = ok && `<span${nh ? ' class="new"' : ""}><span class="h">최고${nh ? " 갱신" : ""} </span>${fmt(yr.hi)}</span>`;   // 좁은 폰에서는 '최고' 글자를 빼고 숫자만
+    const lo = ok && `<span${nl ? ' class="new"' : ""}>${nl ? "" : '<span class="y">1년 </span>'}최저${nl ? '<span class="g"> 갱신</span>' : ""} ${fmt(nl ? cur : yr.lo)}</span>`;
+    const hi = ok && `<span${nh ? ' class="new"' : ""}><span class="h">최고${nh ? " 갱신" : ""} </span>${fmt(nh ? cur : yr.hi)}</span>`;   // 좁은 폰에서는 '최고' 글자를 빼고 숫자만
     return `<a href="/FX_Radar/" title="${src}${ok ? ` · 최근 1년 마감가 최저 ${fmt(yr.lo)}원 (${yr.ld}), 최고 ${fmt(yr.hi)}원 (${yr.hd})` : ""}"><span class="fl">${flag} ${label}${ref ? ` · <b>${src}</b>` : ""}</span><span class="fv">${fmt(cur)}원</span><span class="fc ${cls}">${ch}</span>${ok
       ? `<span class="rg" aria-hidden="true"><i style="left:calc(5px + ${at.toFixed(3)} * (100% - 10px))"></i></span><span class="lh">${lo}${hi}</span>` : ""}</a>`;
   };

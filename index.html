@@ -19,12 +19,12 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0b1120; --surface: #131c2e; --text: #e5e7eb; --muted: #94a3b8; --line: #243047;
-    --accent: #7aa2ff; --ok: #34d399; --ok-bg: #064e3b; --wait: #fcd34d; --wait-bg: #422006; --shadow: none;
+    --accent: #7aa2ff; --ok: #34d399; --ok-bg: #064e3b; --wait: #fcd34d; --wait-bg: #422006; --shadow: none; --down: #60a5fa; --up: #f87171;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0b1120; --surface: #131c2e; --text: #e5e7eb; --muted: #94a3b8; --line: #243047;
-  --accent: #7aa2ff; --ok: #34d399; --ok-bg: #064e3b; --wait: #fcd34d; --wait-bg: #422006; --shadow: none;
+  --accent: #7aa2ff; --ok: #34d399; --ok-bg: #064e3b; --wait: #fcd34d; --wait-bg: #422006; --shadow: none; --down: #60a5fa; --up: #f87171;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -40,12 +40,13 @@ h1 { margin: 0; font-size: 1.4rem; }
 .fxbar .fl b { font-weight: 600; color: var(--ok); }
 .fxbar .fv { font-size: 1.12rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .fxbar .fc { font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.fxbar .fc.up { color: #dc2626; } .fxbar .fc.down { color: #2563eb; }
+.fxbar { --dn: var(--down, #2563eb); --hi: var(--up, #dc2626); }   /* 내림·최저 파랑, 오름·최고 빨강 */
+.fxbar .fc.up { color: var(--hi); } .fxbar .fc.down { color: var(--dn); }
 .fxbar a { min-width: 0; } .fxbar .fv, .fxbar .fc { white-space: nowrap; }
-.fxbar .rg { position: relative; display: block; height: 4px; margin: 6px 0 4px; border-radius: 2px; background: var(--line); }
-.fxbar .rg i { position: absolute; top: -3px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--accent); }
+.fxbar .rg { position: relative; display: block; height: 4px; margin: 6px 0 4px; border-radius: 2px; background: linear-gradient(90deg, var(--dn), var(--line) 50%, var(--hi)); }
+.fxbar .rg i { position: absolute; top: -3px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 2px var(--surface); }
 .fxbar .lh { display: flex; justify-content: space-between; gap: 4px; font-size: .68rem; line-height: 1.3; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.fxbar .lh .new { color: var(--accent); font-weight: 700; }
+.fxbar .lh > :first-child { color: var(--dn); } .fxbar .lh > :last-child { color: var(--hi); } .fxbar .lh .new { font-weight: 700; }
 @media (max-width: 480px) { .fxbar .lh .h { display: none; } }
 @media (max-width: 380px) { .fxbar { gap: 6px; } .fxbar a { padding: 9px; } .fxbar .fc { font-size: .68rem; } .fxbar .lh { font-size: .64rem; } }
 @media (max-width: 345px) { .fxbar .lh .y, .fxbar .lh .g { display: none; } }

@@ -41,6 +41,13 @@ h1 { margin: 0; font-size: 1.4rem; }
 .fxbar .fv { font-size: 1.12rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .fxbar .fc { font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .fxbar .fc.up { color: #dc2626; } .fxbar .fc.down { color: #2563eb; }
+.fxbar a { min-width: 0; } .fxbar .fv, .fxbar .fc { white-space: nowrap; }
+.fxbar .fr { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.fxbar .lo { font-size: .75rem; line-height: 1.15; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fxbar .lo i { display: block; font-style: normal; font-size: .68rem; color: var(--muted); }
+.fxbar .lo.new i { color: var(--accent); font-weight: 700; }
+@media (max-width: 380px) { .fxbar { gap: 6px; } .fxbar a { padding: 9px; } .fxbar .fv { font-size: 1.02rem; } .fxbar .fc, .fxbar .lo { font-size: .68rem; } .fxbar .lo i { font-size: .64rem; } }
+@media (max-width: 345px) { .fxbar .fv { font-size: .95rem; } .fxbar .fv small { display: none; } .fxbar .fr { gap: 2px; } }
 .apps { display: grid; gap: 12px; grid-template-columns: 1fr; }
 @media (min-width: 600px) { .apps { grid-template-columns: 1fr 1fr; } }
 .app { display: grid; grid-template-columns: 56px 1fr; gap: 6px 14px; align-items: start; padding: 16px; border-radius: 18px;
@@ -737,6 +744,14 @@ devMode().then((dev) => {
   const fx = await get("/FX_Radar/data/fx.json");
   const k = fx?.pairs?.KRW, u = fx?.pairs?.USD;
   const close = { nzd: k?.last || null, usd: k?.last && u?.last ? k.last / u.last : null, day: (k?.date || "").slice(5).replace("-", "/") };
+  // 최근 1년 최저: FX Radar 가 모아 둔 날마다의 마감 값에서 고름(달러는 원/뉴질랜드달러 ÷ 달러/뉴질랜드달러)
+  const low = (() => {
+    const s = fx?.series, out = {}; if (!Array.isArray(s?.d) || !s.d.length) return out;
+    const from = new Date(Date.parse(s.d[s.d.length - 1]) - 365 * 864e5).toISOString().slice(0, 10);
+    s.d.forEach((d, i) => { if (d <= from) return; const n = s.KRW?.[i], x = s.USD?.[i];
+      for (const [k, v] of [["nzd", n], ["usd", n && x ? n / x : 0]]) if (v > 0 && (!out[k] || v < out[k].v)) out[k] = { v, d: d.slice(5).replace("-", "/") }; });
+    return out;
+  })();
   const live = async (base) => {
     const c = await get(`https://api.coinbase.com/v2/exchange-rates?currency=${base}`);
     let v = Number(c?.data?.rates?.KRW); if (Number.isFinite(v) && v > 0) return { v, src: "실시간" };
@@ -745,10 +760,10 @@ devMode().then((dev) => {
     return null;
   };
   const fmt = (v) => v.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const card = (flag, label, cur, ref, src) => {
+  const card = (flag, label, cur, ref, src, lo) => {
     const x = ref ? cur - ref : 0, cls = !ref ? "" : x > 0 ? "up" : x < 0 ? "down" : "";
-    const ch = ref ? `${x > 0 ? "▲" : x < 0 ? "▼" : "＝"}${Math.abs(x).toFixed(2)} (${close.day} 마감 대비)` : src;
-    return `<a href="/FX_Radar/" title="${src}"><span class="fl">${flag} ${label}${ref ? ` · <b>${src}</b>` : ""}</span><span class="fv">${fmt(cur)}원</span><span class="fc ${cls}">${ch}</span></a>`;
+    const ch = ref ? `${x > 0 ? "▲" : x < 0 ? "▼" : "＝"}${Math.abs(x).toFixed(2)} (${close.day} 대비)` : src, nl = lo && cur < lo.v;   // nl: 지금이 1년 최저 마감가보다 낮음
+    return `<a href="/FX_Radar/" title="${src}${lo ? ` · 1년 최저 마감가 ${fmt(lo.v)}원 (${lo.d})` : ""}"><span class="fl">${flag} ${label}${ref ? ` · <b>${src}</b>` : ""}</span><span class="fr"><span class="fv">${fmt(cur)}<small style="font-size:1em">원</small></span>${lo ? `<span class="lo${nl ? " new" : ""}"><i>${nl ? "최저 갱신" : "1년 최저"}</i>${fmt(lo.v)}</span>` : ""}</span><span class="fc ${cls}">${ch}</span></a>`;
   };
   const draw = async () => {
     const [n, d] = await Promise.all([live("NZD"), live("USD")]);
@@ -756,8 +771,8 @@ devMode().then((dev) => {
     const us = d || (close.usd ? { v: close.usd, src: `${close.day} 마감` } : null);
     if (!nz && !us) return;
     const t = new Date().toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" });
-    box.innerHTML = (nz ? card("🇳🇿", "1 NZD", nz.v, n ? close.nzd : null, n ? (n.src === "실시간" ? t : n.src) : nz.src) : "")
-      + (us ? card("🇺🇸", "1 USD", us.v, d ? close.usd : null, d ? (d.src === "실시간" ? t : d.src) : us.src) : "");
+    box.innerHTML = (nz ? card("🇳🇿", "1 NZD", nz.v, n ? close.nzd : null, n ? (n.src === "실시간" ? t : n.src) : nz.src, low.nzd) : "")
+      + (us ? card("🇺🇸", "1 USD", us.v, d ? close.usd : null, d ? (d.src === "실시간" ? t : d.src) : us.src, low.usd) : "");
     box.hidden = false;
   };
   await draw();
